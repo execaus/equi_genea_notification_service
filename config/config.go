@@ -9,9 +9,15 @@ import (
 
 type Config struct {
 	Server ServerConfig
+	Broker BrokerConfig
 }
 
 type ServerConfig struct {
+	Port string
+}
+
+type BrokerConfig struct {
+	Host string
 	Port string
 }
 

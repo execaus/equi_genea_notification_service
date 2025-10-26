@@ -14,6 +14,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/execaus/equi_genea_broker_client"
 	"google.golang.org/grpc"
 )
 
@@ -25,7 +26,12 @@ func main() {
 
 	grpcServer := grpc.NewServer()
 	notificationService := service.NewNotificationService()
-	handler := app.NewNotificationHandler(notificationService)
+	consumer, err := equi_genea_broker_client.NewConsumer(cfg.Broker.Host, cfg.Broker.Port, equi_genea_broker_client.NotificationServiceGroupID)
+	if err != nil {
+		log.Fatalf("Failed to create producer: %v", err)
+	}
+
+	handler := app.NewNotificationHandler(notificationService, consumer)
 
 	notificationpb.RegisterNotificationServiceServer(grpcServer, handler)
 
@@ -38,6 +44,7 @@ func main() {
 	fmt.Println("\nShutting down gracefully...")
 
 	grpcServer.GracefulStop()
+	consumer.Close()
 
 	fmt.Println("Server stopped")
 }

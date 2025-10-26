@@ -1,23 +1,33 @@
 package app
 
 import (
-	context "context"
 	notificationpb "equi_genea_notification_service/internal/pb/api/notification"
 	"equi_genea_notification_service/internal/service"
+	"log"
 
-	emptypb "google.golang.org/protobuf/types/known/emptypb"
+	"github.com/execaus/equi_genea_broker_client"
 )
 
 type NotificationHandler struct {
-	service *service.NotificationService
+	consumer *equi_genea_broker_client.Consumer
+	service  *service.NotificationService
 	notificationpb.UnimplementedNotificationServiceServer
 }
 
-func (h *NotificationHandler) SendCreationAccountEmail(ctx context.Context, request *notificationpb.SendCreationAccountEmailRequest) (*emptypb.Empty, error) {
-	//TODO implement me
-	panic("implement me")
+func (h *NotificationHandler) consumeAccountCreation() {
+	err := h.consumer.ConsumeAccountCreation(h.service.SendCreationAccountEmail)
+	if err != nil {
+		log.Printf("Error ConsumeAccountCreation: %v", err)
+	}
 }
 
-func NewNotificationHandler(service *service.NotificationService) *NotificationHandler {
-	return &NotificationHandler{service: service}
+func NewNotificationHandler(service *service.NotificationService, consumer *equi_genea_broker_client.Consumer) *NotificationHandler {
+	handler := &NotificationHandler{
+		service:  service,
+		consumer: consumer,
+	}
+
+	go handler.consumeAccountCreation()
+
+	return handler
 }

@@ -7,8 +7,14 @@
 ```yaml
 server:
   port: "8080"
+broker:
+  host: "localhost"
+  port: 9092
 ```
 
 ## Описание параметров
 
 - `server.port` — порт, на котором будет запущен сервер.
+- `broker.host` — адрес брокера сообщений (Kafka).
+- `broker.port` — порт брокера сообщений.
+
